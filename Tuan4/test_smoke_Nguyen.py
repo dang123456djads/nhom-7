@@ -20,3 +20,4 @@ def test_smoke():
     finally:
         # Dong trinh duyet
         driver.quit()
+        
