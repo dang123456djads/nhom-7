@@ -22,11 +22,12 @@ Tài liệu selenium-python đã dùng: 5.1 Explicit Waits · 7.1 Exceptions · 
 `conftest.py`: dùng lại fixture `driver` và hook tự chụp màn hình khi test lỗi từ tuần 8.
 
 ## Nhận xét
-- Quảng cáo hiện sau một khoảng thời gian không cố định, nên phải dùng `WebDriverWait` thay vì `time.sleep`.
-- `find_element` không tìm thấy sẽ ném `NoSuchElementException`. Với phần tử lúc có lúc không (Gallery), em dùng `find_elements` vì nó trả về danh sách rỗng, rồi `len()` để đếm, nên không bị lỗi.
-- **Lỗi gặp phải:** lúc đầu em nghĩ đóng quảng cáo rồi tải lại trang thì quảng cáo không hiện nữa và viết test chờ `TimeoutException`. Chạy thật thì quảng cáo vẫn hiện lại, test FAIL và hook chụp được màn hình lỗi. Em sửa lại: kiểm tra link "click here" bật lại quảng cáo, và kiểm tra `TimeoutException` khi quảng cáo đang ẩn (không tải lại trang).
-- Một lần chạy: Gallery xuất hiện 6/10 lần tải lại.
-- Kết quả: **5/5 test PASS**, riêng `test_entry_ad.py` chạy 3 lần liên tiếp đều 3/3 PASS.
+
+Tuần này em làm hai trang có điểm chung là phần tử không phải lúc nào cũng có mặt. Ở trang Entry Ad, hộp quảng cáo không hiện ngay khi mở trang mà hiện sau một khoảng thời gian không cố định. Nếu dùng `time.sleep` thì em không biết nên chờ bao lâu: chờ ít thì test lỗi, chờ nhiều thì test chậm. Vì vậy em dùng `WebDriverWait` với `EC.visibility_of_element_located` để chờ đúng đến lúc quảng cáo hiện ra, và khi bấm Close thì dùng `EC.invisibility_of_element_located` để chắc chắn hộp đã ẩn hẳn rồi mới kiểm tra tiếp.
+
+Trong lúc làm, em gặp một lỗi do em hiểu sai cách trang hoạt động. Em nghĩ rằng đóng quảng cáo rồi tải lại trang thì quảng cáo sẽ không hiện nữa, nên viết test chờ quảng cáo và mong bị `TimeoutException`. Khi chạy thật thì quảng cáo vẫn hiện lại, test bị FAIL và hook trong `conftest.py` đã tự chụp lại màn hình lúc lỗi. Từ đó em rút ra là phải chạy thử để xem trang thật sự hoạt động ra sao chứ không nên đoán. Em sửa lại thành hai test: một test kiểm tra link "click here" làm quảng cáo hiện lại sau khi tải trang, và một test dùng `pytest.raises(TimeoutException)` để chứng minh quảng cáo đã đóng thì không tự hiện ra nữa khi chưa tải lại trang. Sau khi sửa, em chạy file này 3 lần liên tiếp đều đạt.
+
+Ở trang Disappearing Elements, link "Gallery" lúc có lúc không sau mỗi lần tải lại. Em nhận ra nếu dùng `find_element` thì khi không có link sẽ bị `NoSuchElementException`, nên em dùng `find_elements` vì hàm này trả về danh sách rỗng, rồi dùng `len()` để đếm. Em tải lại trang 10 lần, một lần chạy thì Gallery xuất hiện 6/10 lần, còn 4 link Home, About, Contact Us, Portfolio thì lần nào cũng tìm được bằng `By.LINK_TEXT`. Kết quả cuối cùng là 5/5 test đạt.
 
 ## Cách chạy
 ```bash
