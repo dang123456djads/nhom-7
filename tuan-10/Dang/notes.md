@@ -16,9 +16,12 @@ Phần tử được tìm bằng `find_element(By.ID, "column-a")` / `"column-b"
 `conftest.py`: dùng lại fixture `driver` và hook tự chụp màn hình khi test lỗi từ tuần 8.
 
 ## Nhận xét
-- Trang dùng kéo-thả HTML5 (`draggable="true"`). Trước đây `ActionChains.drag_and_drop` không kích hoạt được kéo-thả HTML5; với Chrome và Selenium hiện tại thì chạy được, test PASS.
-- Cách thứ hai là chạy JavaScript tạo đúng chuỗi sự kiện `DragEvent` với cùng một `DataTransfer`. Cách này không phụ thuộc trình duyệt có hỗ trợ kéo bằng chuột thật hay không, nên làm phương án dự phòng.
-- Kết quả: **2/2 test PASS**.
+
+Tuần này em làm trang Drag and Drop, có hai cột A và B, kéo cột này thả sang cột kia thì hai cột đổi chữ cho nhau. Em tìm hiểu thì biết trang này dùng kéo-thả HTML5 (`draggable="true"`). Trước đây Selenium dùng `ActionChains.drag_and_drop` thường không kích hoạt được kiểu kéo-thả này. Tuy vậy, khi em thử với Chrome và Selenium bản hiện tại thì `ActionChains(driver).drag_and_drop(cot_a, cot_b).perform()` vẫn chạy được, hai cột đổi từ A | B thành B | A.
+
+Để chắc chắn test vẫn chạy được nếu cách trên không hoạt động trên máy khác, em làm thêm cách thứ hai là dùng `execute_script` chạy JavaScript. Đoạn JavaScript tạo lần lượt các sự kiện `dragstart`, `dragenter`, `dragover`, `drop`, `dragend` với cùng một đối tượng `DataTransfer`, giống như khi người dùng kéo thả thật. Em truyền hai phần tử vào JavaScript bằng `arguments[0]` và `arguments[1]`. Em kéo A sang B rồi kéo ngược lại để kiểm tra hai cột trở về như ban đầu, như vậy chắc chắn việc kéo-thả thực sự có tác dụng chứ không phải trùng hợp.
+
+Qua bài này em hiểu `ActionChains` là cách giả lập thao tác chuột của người dùng, còn `execute_script` thì can thiệp thẳng vào trang bằng JavaScript. Cách đầu sát với người dùng thật hơn, còn cách sau thì chắc chắn hơn. Kết quả là 2/2 test đạt.
 
 ## Cách chạy
 ```bash
