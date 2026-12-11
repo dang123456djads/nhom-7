@@ -1,0 +1,6 @@
+test_disappearing_elements.py::test_cac_link_co_dinh_luon_co PASSED      [ 20%]
+test_disappearing_elements.py::test_link_gallery_luc_co_luc_khong PASSED [ 40%]
+test_entry_ad.py::test_quang_cao_hien_va_dong_duoc PASSED                [ 60%]
+test_entry_ad.py::test_bam_click_here_thi_quang_cao_hien_lai PASSED      [ 80%]
+test_entry_ad.py::test_quang_cao_da_dong_thi_khong_hien_nua PASSED       [100%]
+======================== 5 passed in 79.35s (0:01:19) =========================
