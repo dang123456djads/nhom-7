@@ -27,7 +27,15 @@ Các trang đưa vào Page Object:
 | T9 | Phần tử lúc có lúc không | `EntryAdPage`, `DisappearingElementsPage` | quảng cáo hiện rồi đóng được; 4 link cố định luôn có |
 | T10 | Kéo-thả | `DragAndDropPage` | kéo A sang B, hai cột đổi chỗ |
 
-**WebDriverWait:** mọi thao tác tìm/bấm trong `BasePage` đều chờ, không dùng `sleep`. Ở T6, bấm nút xong trang vẽ lại nút mới nên chờ nút cũ bằng `EC.staleness_of` rồi mới tìm lại.
+## Nhận xét
+
+Tuần này em không viết thêm chức năng mới. Em gom lại các trang đã test từ tuần 6 đến tuần 10, cộng thêm trang đăng nhập, rồi viết lại theo mô hình Page Object. Trước đây mỗi file test tự gọi `find_element` và tự ghi locator ngay trong test, nên nếu trang web đổi id của một nút thì em phải đi sửa ở nhiều chỗ. Bây giờ locator nằm hết trong `locators.py`, thao tác với trang nằm trong `page.py`, còn file test chỉ gọi hàm rồi `assert`. Khi đọc lại test, em thấy nó giống như đang mô tả hành vi của người dùng, ví dụ `login_page.dang_nhap_thanh_cong(...)` rồi kiểm tra tiêu đề, dễ hiểu hơn nhiều so với trước.
+
+Phần em thấy khó nhất là `element.py` (mục 6.3). Lúc đầu em không hiểu tại sao viết `login_page.ten_dang_nhap = "tomsmith"` lại gõ được chữ vào ô nhập. Sau khi tìm hiểu, em biết đây là descriptor của Python: khi gán giá trị thì Python tự gọi `__set__`, khi đọc thì gọi `__get__`. Em để việc chờ ô nhập hiện ra, xoá chữ cũ và gõ chữ mới vào trong `__set__`, nhờ vậy code ở `LoginPage` rất gọn.
+
+Để chạy ổn định 3 lần liên tiếp, em không dùng `time.sleep` mà để mọi hàm `tim`, `bam`, `lay_chu` trong `BasePage` đều chờ bằng `WebDriverWait`. Chỗ em phải chú ý nhất là trang Challenging DOM: bấm nút xong thì trang vẽ lại nút mới, nếu tìm lại ngay thì có thể vẫn lấy phải nút cũ. Vì vậy em chờ nút cũ "stale" bằng `EC.staleness_of` rồi mới tìm lại, trang Add/Remove Elements khi xoá nút cũng làm tương tự. Em cũng cho các hàm trả về trang tiếp theo, ví dụ đăng nhập thành công trả về `SecurePage`, đăng xuất trả về `LoginPage`, nên luồng test đi từ trang này sang trang khác rất tự nhiên.
+
+Ban đầu em chia ra nhiều thư mục `pages/`, `tests/` và nhiều file nhỏ, nhưng thấy rườm rà nên em gộp lại đúng 4 file như tài liệu cho dễ theo dõi. Mỗi trang em chỉ giữ 1–2 test đại diện, vì mục tiêu của tuần này là chứng minh Page Object dùng được cho tất cả các trang chứ không phải viết lại toàn bộ test các tuần trước. Kết quả là 13/13 test đạt ở cả 3 lần chạy, mỗi lần khoảng một phút rưỡi, có báo cáo HTML cho từng lần. Nếu test nào lỗi thì hook trong `conftest.py` sẽ tự chụp màn hình và gắn ảnh vào báo cáo để em xem lại.
 
 ## Cách chạy
 
