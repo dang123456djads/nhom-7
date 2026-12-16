@@ -1,0 +1,3 @@
+test_drag_and_drop.py::test_keo_a_sang_b_bang_action_chains PASSED       [ 50%]
+test_drag_and_drop.py::test_keo_tha_bang_javascript_hai_lan PASSED       [100%]
+============================= 2 passed in 25.87s ==============================
